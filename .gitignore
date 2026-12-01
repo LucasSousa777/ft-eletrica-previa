@@ -5,3 +5,4 @@ media/*
 !media/og.jpg
 .playwright-cli/
 roda/.playwright-cli/
+_prototipos/

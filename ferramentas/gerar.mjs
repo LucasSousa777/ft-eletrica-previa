@@ -14,7 +14,7 @@ const PUBLICAR = process.argv.includes('--publicar');
 const ROBOTS = PUBLICAR ? 'index, follow' : 'noindex, nofollow';
 const NOME = 'FT Serviços Elétricos Industriais';
 const TEL = '+5549998257488', TEL_TXT = '(49) 99825-7488';
-const EMAIL = 'ftservisoseletricosindustriais@gmail.com';
+const EMAIL = 'ftservicoseletricosindustriais@gmail.com';
 const WA = t => `https://wa.me/5549998257488?text=${encodeURIComponent(t)}`;
 const AREA = ['Santa Catarina', 'Paraná', 'Goiás', 'Pernambuco', 'Paraguai', 'Argentina', 'Arábia Saudita'];
 const MARCAS = 'Siemens, WEG, Schneider Electric, Allen-Bradley/Rockwell, ABB, SEW-Eurodrive, Keyence e Banner';
