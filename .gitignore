@@ -1,5 +1,7 @@
 roda/node_modules/
 media/*
 !media/ww/
+!media/campo/
+!media/og.jpg
 .playwright-cli/
 roda/.playwright-cli/
