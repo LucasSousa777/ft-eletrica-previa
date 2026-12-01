@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Molde da imagem de pré-visualização (WhatsApp, Instagram, LinkedIn). Gera media/og.jpg com: node ferramentas/gerar-og.mjs -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;background:#111b18;font-family:Urbanist,sans-serif;color:#f3f1ea;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(60% 75% at 50% 42%,rgba(29,90,66,.75),transparent 70%),#111b18}
+/* fio de energia discreto, como o do site */
+.fio{position:absolute;inset:0}
+.logo{width:420px;height:auto;overflow:visible;position:relative}
+.logo .l{fill:#f3f1ea}
+.logo .b{fill:#f4b40f;filter:drop-shadow(0 0 26px rgba(244,180,15,.55))}
+.sub{margin-top:28px;font-weight:600;font-size:25px;letter-spacing:.22em;color:#f3f1ea;text-align:center;position:relative}
+.dom{position:absolute;bottom:36px;font-weight:700;font-size:22px;letter-spacing:.08em;color:#f4b40f}
+</style></head>
+<body>
+<svg class="fio" viewBox="0 0 1200 630" aria-hidden="true"><path d="M0 560 L250 560 L290 520 L330 600 L370 560 L1200 560" fill="none" stroke="rgba(244,180,15,.16)" stroke-width="2"/></svg>
+<svg class="logo" viewBox="40 40 1560 1260" role="img" aria-label="FT">
+  <path class="l" d="M53 354Q360 248 692 235L611 440Q440 454 286 486L286 648L523 625L465 814L285 835L284 1066L53 1137Z"/>
+  <path class="l" d="M1010 237Q1230 248 1415 303Q1530 338 1578 370L1579 573L1435 622Q1425 578 1438 563Q1458 548 1506 540Q1470 517 1389 494L1387 1148Q1360 1150 1330 1127L1174 1055L1174 456Q1060 437 944 431Z"/>
+  <path class="b" d="M840 50L1008 50L832 522Q816 548 822 551L1076 555L1027 636L588 1290L807 683L556 737Z"/>
+</svg>
+<p class="sub">ELÉTRICA, AUTOMAÇÃO E SOLUÇÕES INTELIGENTES</p>
+<p class="dom">fteletrica.com.br</p>
+</body></html>

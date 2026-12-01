@@ -224,7 +224,8 @@ function cabeca({ titulo, desc, url, ld, extraHead = '' }) {
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="${NOME}">
 <meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${D}/media/og.jpg">
+<meta property="og:image" content="${D}/media/og.jpg?v=2"><meta property="og:image:secure_url" content="${D}/media/og.jpg?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Logo da FT Elétrica: elétrica, automação e soluções inteligentes">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${D}/media/og.jpg?v=2">
 <meta name="theme-color" content="#111b18">
 ${FAVICON}
 ${FONTES}
@@ -336,6 +337,14 @@ writeFileSync(join(RAIZ, 'robots.txt'), PUBLICAR ? `User-agent: *
 Allow: /
 Sitemap: ${D}/sitemap.xml
 ` : `# PRÉVIA: ainda não publicado. No lançamento, lancar.mjs libera o Google.
+# Robôs de pré-visualização de link (WhatsApp, Facebook, Instagram, LinkedIn, X) liberados para mostrar a imagem.
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: WhatsApp
+User-agent: LinkedInBot
+User-agent: Twitterbot
+Allow: /
+
 User-agent: *
 Disallow: /
 `);
