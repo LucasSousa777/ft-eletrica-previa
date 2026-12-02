@@ -87,11 +87,11 @@ main{position:relative}
 .struck .logo .lF,.struck .logo .lT{opacity:1;transform:none}
 .detached .logo .bolt{opacity:0}
 .detached .logo .slot{opacity:1}
-.logo-sub{margin:14px 0 0;line-height:1.6;font-size:clamp(12px,3.4vw,16px);letter-spacing:.14em;font-weight:500;opacity:0;transition:opacity .7s .6s}
+.logo-sub{margin:14px 0 0;line-height:1.6;font-size:clamp(12px,3.4vw,16px);letter-spacing:.14em;font-weight:500;opacity:.35;transition:opacity .7s .6s}
 .hero h1{margin:44px 0 0;font-size:clamp(2.1rem,9vw,4.4rem);line-height:1.02;letter-spacing:-.03em;font-weight:800;
-  opacity:0;transform:translateY(14px);transition:opacity .8s .75s,transform .8s .75s}
+  opacity:.35;transform:translateY(14px);transition:opacity .8s .75s,transform .8s .75s} /* já nasce visível (meio apagado): o Google mede o LCP na 1ª pintura */
 .hero .lead{margin:18px auto 0;max-width:32ch;font-size:clamp(1rem,4.2vw,1.2rem);line-height:1.45;color:var(--muted);
-  opacity:0;transition:opacity .8s .95s}
+  opacity:.35;transition:opacity .8s .95s}
 .struck .logo-sub,.struck .lead{opacity:1}
 .struck h1{opacity:1;transform:none}
 .hint{position:absolute;bottom:30px;left:0;right:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
@@ -437,7 +437,7 @@ footer{position:relative;z-index:2;padding:30px 22px 40px;text-align:center;font
     <div class="est-linha" id="est-linha">
       <div class="est-belt" id="est-belt" aria-label="Obras da FT. Arraste para o lado para ver mais.">
         <ul class="est-track" id="est-track">
-          <li class="est-peca" data-i="0"><figure><div class="est-foto"><video src="media/campo/linha-esteiras.mp4" poster="media/campo/linha-esteiras.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Linha de esteiras e transportadores montada em frigorífico de aves"></video><span class="est-placa"><i></i>OBRA 01</span></div><figcaption>Linha de aves: Linha de esteiras e transportadores montada em frigorífico de aves</figcaption></figure></li>
+          <li class="est-peca" data-i="0"><figure><div class="est-foto"><video src="media/campo/linha-esteiras.mp4" poster="media/campo/linha-esteiras.jpg" muted loop playsinline preload="none" aria-label="Linha de esteiras e transportadores montada em frigorífico de aves"></video><span class="est-placa"><i></i>OBRA 01</span></div><figcaption>Linha de aves: Linha de esteiras e transportadores montada em frigorífico de aves</figcaption></figure></li>
           <li class="est-peca" data-i="1"><figure><div class="est-foto"><img src="media/ww/paineis-montagem.webp" alt="Painéis elétricos em montagem com inversores, disjuntor geral e canaletas organizadas" width="1000" height="690" loading="lazy" decoding="async"><span class="est-placa"><i></i>OBRA 02</span></div><figcaption>Painéis em montagem: Painéis elétricos em montagem com inversores, disjuntor geral e canaletas organizadas</figcaption></figure></li>
           <li class="est-peca" data-i="2"><figure><div class="est-foto"><img src="media/ww/painel-siemens.webp" alt="Painel montado com inversores de frequência em rede" width="1000" height="690" loading="lazy" decoding="async"><span class="est-placa"><i></i>OBRA 03</span></div><figcaption>Painel de inversores: Painel montado com inversores de frequência em rede</figcaption></figure></li>
           <li class="est-peca" data-i="3"><figure><div class="est-foto"><img src="media/ww/sew.webp" alt="Servoconversores ligados no painel de automação" width="1000" height="690" loading="lazy" decoding="async"><span class="est-placa"><i></i>OBRA 04</span></div><figcaption>Servoacionamentos: Servoconversores ligados no painel de automação</figcaption></figure></li>
@@ -863,7 +863,8 @@ footer{position:relative;z-index:2;padding:30px 22px 40px;text-align:center;font
         linha.style.marginLeft = -linha.getBoundingClientRect().left + 'px'; // esteira de ponta a ponta da tela
       };
       addEventListener('resize', medir); addEventListener('load', medir); medir();
-      new IntersectionObserver(es => { visivel = es[0].isIntersecting; }).observe(linha);
+      const videos = () => [...track.querySelectorAll('video')];
+      new IntersectionObserver(es => { visivel = es[0].isIntersecting; videos().forEach(v => visivel ? v.play().catch(() => {}) : v.pause()); }, { rootMargin: '200px 0px' }).observe(linha);
       belt.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sobre = true; });
       belt.addEventListener('pointerleave', () => { sobre = false; });
       belt.addEventListener('pointerdown', e => {
