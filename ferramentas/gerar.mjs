@@ -137,6 +137,27 @@ export const SERVICOS = [
       ['A FT trabalha com túneis de congelamento?', 'Sim. Comando, sensores e alarmes de túneis de congelamento e câmaras frias em frigoríficos.'],
     ],
   },
+  {
+    // segmentos confirmados pelo cliente em 01/12: bovinos, suínos e aves (abate → paletização) e laticínios (embalagem → paletização)
+    slug: 'frigorificos-e-laticinios',
+    titulo: 'Frigoríficos e laticínios',
+    seo: 'Elétrica e automação para frigoríficos de bovinos, suínos, aves e laticínios',
+    h1: 'Do abate<br>ao palete.',
+    lead: 'Elétrica e automação de linhas em frigoríficos de bovinos, suínos e aves, do abate à paletização, e em laticínios, da embalagem à paletização.',
+    desc: 'Elétrica e automação de linhas de abate, desossa, embalagem primária e secundária e paletização em frigoríficos de bovinos, suínos e aves e em laticínios.',
+    itens: [
+      ['Frigoríficos de bovinos', 'Abate, desossa, embalagem primária, embalagem secundária e paletização.'],
+      ['Frigoríficos de suínos', 'Abate, desossa, embalagem primária, embalagem secundária e paletização.'],
+      ['Frigoríficos de aves', 'Abate, desossa, embalagem primária, embalagem secundária e paletização.'],
+      ['Laticínios', 'Embalagem primária, embalagem secundária e paletização.'],
+    ],
+    fotos: [img('campo/linha-de-frango.webp', 'Linha de processamento de frango em aço inox instalada no frigorífico'), img('campo/montagem-de-linha.webp', 'Montagem de linha de esteiras e nórias em frigorífico de aves'), img('campo/tecnico-robo-paletizador.webp', 'Técnico da FT na manutenção da garra de um robô paletizador')],
+    faq: [
+      ['A FT atende frigorífico de bovinos, suínos e aves?', 'Sim. A FT faz a elétrica e a automação das linhas de abate, desossa, embalagem primária, embalagem secundária e paletização nos três.'],
+      ['A FT atende laticínios?', 'Sim. Em laticínios, a FT atua nas linhas de embalagem primária, embalagem secundária e paletização.'],
+      ['A FT faz a linha inteira ou só uma parte?', 'Pode ser uma etapa só, como a paletização, ou a linha do abate ao palete. Conte o que precisa pelo WhatsApp e a FT agenda uma visita técnica.'],
+    ],
+  },
 ];
 
 const FAQ_GERAL = [
