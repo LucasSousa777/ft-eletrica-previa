@@ -7,6 +7,7 @@
 <meta name="description" content="Elétrica e automação industrial para frigoríficos de bovinos, suínos e aves e para laticínios: do abate à paletização. Painéis, CLP, robótica e manutenção. Base em São Miguel do Oeste-SC, atendimento no Brasil e no exterior.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://fteletrica.com.br/">
+<link rel="alternate" hreflang="pt-BR" href="https://fteletrica.com.br/"><link rel="alternate" hreflang="en" href="https://fteletrica.com.br/en/"><link rel="alternate" hreflang="es" href="https://fteletrica.com.br/es/"><link rel="alternate" hreflang="x-default" href="https://fteletrica.com.br/">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="FT Serviços Elétricos Industriais">
 <meta property="og:title" content="FT Elétrica | Energia que não para a sua linha">
 <meta property="og:description" content="Elétrica e automação industrial para frigoríficos, túneis de congelamento e máquinas industriais. De São Miguel do Oeste-SC para o Brasil e o mundo.">
@@ -17,8 +18,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":["Electrician","LocalBusiness"],"@id":"https://fteletrica.com.br/#empresa",
-  "name":"FT Serviços Elétricos Industriais","alternateName":"FT Elétrica",
-  "legalName":"FT Serviços Elétricos Industriais e Residenciais LTDA","employee":{"@id":"https://fteletrica.com.br/#gabriel-cichelero"},"taxID":"51.007.315/0001-00",
+  "name":"FT Serviços Elétricos Industriais","alternateName":["FT Elétrica","FT Elétrica e Automação","FT Serviços Elétricos"],
+  "legalName":"FT Serviços Elétricos Industriais e Residencias LTDA","employee":{"@id":"https://fteletrica.com.br/#gabriel-cichelero"},"taxID":"51.007.315/0001-00",
   "description":"Elétrica e automação industrial para frigoríficos, túneis de congelamento e máquinas industriais: instalações elétricas industriais, painéis elétricos, automação com CLP e inversores, máquinas e robótica e manutenção elétrica preventiva e corretiva.",
   "url":"https://fteletrica.com.br/","logo":"https://fteletrica.com.br/favicon.svg","image":["https://fteletrica.com.br/media/campo/sede-sao-miguel-do-oeste.webp","https://fteletrica.com.br/media/campo/paineis-em-montagem.webp","https://fteletrica.com.br/media/campo/responsavel-tecnico.webp","https://fteletrica.com.br/media/og.jpg"],
   "telephone":"+55-49-99825-7488","email":"ftservicoseletricosindustriais@gmail.com",
@@ -74,6 +75,13 @@ main{position:relative}
 @keyframes fade{from{opacity:1}to{opacity:0}}
 .pulse{fill:none;stroke:var(--y);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse .7s ease-out forwards}
 @keyframes pulse{from{opacity:.9;transform:scale(.2)}to{opacity:0;transform:scale(1)}}
+
+/* ---------- seletor de idioma ---------- */
+.lang{position:fixed;top:12px;right:12px;z-index:40;display:flex;gap:2px;padding:4px;border-radius:99px;
+  background:rgba(17,27,24,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(243,241,234,.1)}
+.lang a{padding:7px 10px;border-radius:99px;font:700 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted);text-decoration:none;transition:color .2s}
+.lang a:hover{color:var(--fg)}
+.lang a[aria-current]{background:var(--y);color:#13201c}
 
 /* ---------- topo ---------- */
 .hero{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -324,6 +332,7 @@ footer{position:relative;z-index:2;padding:30px 22px 40px;text-align:center;font
 </head>
 <body>
 <div class="frost" id="frost"></div>
+<nav class="lang" aria-label="Idioma"><a href="./" aria-current="page" lang="pt-BR">PT</a><a href="en/" lang="en" hreflang="en">EN</a><a href="es/" lang="es" hreflang="es">ES</a></nav>
 <main id="page">
   <svg id="wire" class="layer" aria-hidden="true">
     <path id="wire-base"/><path id="wire-glow"/><path id="wire-core"/><path id="wire-hot"/>
@@ -525,7 +534,7 @@ footer{position:relative;z-index:2;padding:30px 22px 40px;text-align:center;font
     </ul>
   </section>
 
-  <footer>FT Serviços Elétricos Industriais e Residenciais LTDA<br><span style="white-space:nowrap">CNPJ 51.007.315/0001-00</span> · São Miguel do Oeste – SC
+  <footer>FT Serviços Elétricos Industriais e Residencias LTDA<br><span style="white-space:nowrap">CNPJ 51.007.315/0001-00</span> · São Miguel do Oeste – SC
     <nav aria-label="Serviços"><a href="instalacoes-eletricas-industriais/">Instalações elétricas</a><a href="montagem-de-paineis-eletricos/">Painéis elétricos</a><a href="automacao-industrial/">Automação industrial</a><a href="maquinas-e-robotica/">Máquinas e robótica</a><a href="manutencao-eletrica-industrial/">Manutenção elétrica</a><a href="camaras-frias-e-tuneis-de-congelamento/">Câmaras frias</a><a href="frigorificos-e-laticinios/">Frigoríficos e laticínios</a></nav></footer>
 </main>
 

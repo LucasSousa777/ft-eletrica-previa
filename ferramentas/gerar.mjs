@@ -5,6 +5,7 @@
 import { writeFileSync, mkdirSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { IDIOMAS, ALT, HOME, ESPECIALIDADES } from './idiomas.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, pad) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : pad; };
@@ -227,15 +228,52 @@ h2{margin:12px 0 0;font-size:clamp(1.9rem,7vw,3rem);line-height:1.02;letter-spac
 footer{padding:30px 22px 40px;text-align:center;font-size:12px;line-height:1.7;color:var(--muted)}
 footer a{text-decoration:none}footer a:hover{color:var(--y)}
 @media (min-width:860px){.hero{padding:10svh 0 10svh}.cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:start}.cols .panel,.cols .temp{margin-top:0}}
+.lang{display:flex;gap:2px;margin-left:auto;padding:3px;border-radius:99px;border:1px solid var(--line)}
+.lang a{padding:7px 9px;border-radius:99px;font:700 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted);text-decoration:none}
+.lang a:hover{color:var(--fg)}.lang a[aria-current]{background:var(--y);color:#13201c}
+@media (max-width:440px){.home span{display:none}.top{padding:12px 14px;gap:10px}.top .wa{padding:10px 12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}`;
 
 const FONTES = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">`;
 const FAVICON = `<link rel="icon" href="${B}favicon.svg" type="image/svg+xml">`;
 
-function cabeca({ titulo, desc, url, ld, extraHead = '' }) {
+// ---- idiomas: PT é a fonte; EN e ES vêm de idiomas.mjs, com os mesmos serviços na mesma ordem
+const altDe = (pt, i) => { const t = ALT[pt]; if (!t) throw new Error(`Falta tradução do texto da foto: "${pt}"`); return t[i]; };
+const PT = {
+  code: 'pt-BR', og: 'pt_BR', pasta: '', sigla: 'PT', nomeMenu: 'Idioma', area: AREA, marcas: MARCAS, telTxt: TEL_TXT, faqGeral: FAQ_GERAL,
+  ui: {
+    inicio: 'Início', crumb: 'Você está em', kicker: 'Serviço · FT', titulo: ' | FT Elétrica',
+    waOi: 'Olá, vim pelo site da FT.',
+    waSobre: t => `Olá, vim pelo site da FT. Quero falar sobre ${t.toLowerCase()}.`,
+    btn: t => `Falar sobre ${t.toLowerCase()}`,
+    oque: 'O que a FT faz', exp: m => `Experiência com ${m}.`,
+    como: 'Como funciona', comoH: 'Do primeiro contato<br>à linha rodando.',
+    passos: ['<b>Contato pelo WhatsApp.</b> Você conta o que precisa: empresa, cidade da planta e o serviço.', '<b>Visita técnica.</b> A FT vai até a planta para levantar o serviço.', '<b>Orçamento.</b> A equipe técnica envia o orçamento do que foi levantado.', '<b>Execução.</b> Equipes mobilizadas até a sua planta, onde ela estiver.'],
+    perg: 'Perguntas frequentes', pergH: 'Antes de chamar<br>a FT.',
+    outros: 'Outros serviços', outrosH: 'Do quadro<br>ao CLP.',
+    cTel: 'WhatsApp e telefone', cMail: 'E-mail', cBase: 'Base',
+    endereco: 'Rua Almirante Tamandaré, 1359, Centro · São Miguel do Oeste – SC · 89900-000',
+    temp: ['CÂMARA 03 · CONGELADOS', 'SP −18,0', '−18,2°C', 'NORMAL'],
+    ogAlt: 'Logo da FT Elétrica: elétrica, automação e soluções inteligentes',
+  },
+  servicos: SERVICOS,
+};
+const LANGS = [PT, ...['en', 'es'].map((k, i) => {
+  const I = IDIOMAS[k];
+  return { ...I, servicos: SERVICOS.map(s => {
+    const t = I.servicos[s.slug]; if (!t) throw new Error(`Falta a tradução (${k}) do serviço ${s.slug}`);
+    return { ...s, ...t, fotos: s.fotos.map(f => ({ f: f.f, alt: altDe(f.alt, i) })), video: s.video && { ...s.video, alt: altDe(s.video.alt, i) } };
+  }) };
+})];
+// endereço de cada idioma para o serviço n (ou a página inicial, n = -1)
+const caminho = (L, n) => L.pasta + (n < 0 ? '' : L.servicos[n].slug + '/');
+const alternativas = n => [...LANGS.map(L => [L.code, `${D}/${caminho(L, n)}`]), ['x-default', `${D}/${caminho(PT, n)}`]];
+const navIdioma = (L, n) => `<nav class="lang" aria-label="${L.nomeMenu}">${LANGS.map(o => `<a href="${B}${caminho(o, n)}" lang="${o.code}" hreflang="${o.code}"${o === L ? ' aria-current="page"' : ''}>${o.sigla}</a>`).join('')}</nav>`;
+
+function cabeca({ titulo, desc, url, ld, extraHead = '', L = PT, alt = [] }) {
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="${L.code}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -243,9 +281,10 @@ function cabeca({ titulo, desc, url, ld, extraHead = '' }) {
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="${ROBOTS}">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="${NOME}">
+${alt.map(([h, u]) => `<link rel="alternate" hreflang="${h}" href="${u}">`).join('')}
+<meta property="og:type" content="website"><meta property="og:locale" content="${L.og}"><meta property="og:site_name" content="${NOME}">
 <meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${D}/media/og.jpg?v=2"><meta property="og:image:secure_url" content="${D}/media/og.jpg?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Logo da FT Elétrica: elétrica, automação e soluções inteligentes">
+<meta property="og:image" content="${D}/media/og.jpg?v=2"><meta property="og:image:secure_url" content="${D}/media/og.jpg?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(L.ui.ogAlt)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${D}/media/og.jpg?v=2">
 <meta name="theme-color" content="#111b18">
 ${FAVICON}
@@ -255,89 +294,125 @@ ${extraHead}<script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>`;
 }
 
-const topo = `<header class="top"><a class="home" href="${B}">${LOGO}<span>FT Elétrica</span></a><a class="wa" href="${WA('Olá, vim pelo site da FT.')}" target="_blank" rel="noopener">${RAIO}WhatsApp</a></header>`;
-const rodape = `<footer>${NOME} e Residenciais LTDA · CNPJ 51.007.315/0001-00<br>Rua Almirante Tamandaré, 1359, Centro · São Miguel do Oeste – SC · 89900-000 · <a href="tel:${TEL}">${TEL_TXT}</a><br><a href="${B}">Início</a> · ${SERVICOS.map(s => `<a href="${B}${s.slug}/">${s.titulo}</a>`).join(' · ')}</footer>`;
+const topo = (L, n) => `<header class="top"><a class="home" href="${B}${L.pasta}">${LOGO}<span>FT Elétrica</span></a>${navIdioma(L, n)}<a class="wa" href="${WA(L.ui.waOi)}" target="_blank" rel="noopener">${RAIO}WhatsApp</a></header>`;
+const rodape = L => `<footer>${NOME} e Residencias LTDA · CNPJ 51.007.315/0001-00<br>${L.ui.endereco} · <a href="tel:${TEL}">${L.telTxt}</a><br><a href="${B}${L.pasta}">${L.ui.inicio}</a> · ${L.servicos.map(s => `<a href="${B}${L.pasta}${s.slug}/">${s.titulo}</a>`).join(' · ')}</footer>`;
 
 const ORG_ID = `${D}/#empresa`;
 
-function pagina(s) {
-  const url = `${D}/${s.slug}/`;
-  const faq = [...s.faq, ...FAQ_GERAL];
+function pagina(s, L, n) {
+  const u = L.ui, M = L.marcas;
+  const url = `${D}/${caminho(L, n)}`;
+  const faq = [...s.faq, ...L.faqGeral];
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Service', '@id': `${url}#servico`, name: s.seo, serviceType: s.titulo, description: s.desc, url,
-      provider: { '@id': ORG_ID }, areaServed: AREA.map(a => ({ '@type': 'Place', name: a })),
+    { '@type': 'Service', '@id': `${url}#servico`, name: s.seo, serviceType: s.titulo, description: s.desc, url, inLanguage: L.code,
+      provider: { '@id': ORG_ID }, areaServed: L.area.map(a => ({ '@type': 'Place', name: a })),
       ...(s.fotos.length ? { image: s.fotos.map(f => `${D}/${f.f}`) } : {}),
       ...(s.video ? { subjectOf: { '@type': 'VideoObject', name: s.video.alt, description: s.video.alt, contentUrl: `${D}/${s.video.f}`, thumbnailUrl: `${D}/${s.video.poster}`, uploadDate: '2026-12-01' } } : {}) },
     { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Início', item: `${D}/` },
+      { '@type': 'ListItem', position: 1, name: u.inicio, item: `${D}/${L.pasta}` },
       { '@type': 'ListItem', position: 2, name: s.titulo, item: url }] },
     { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] };
   const video = s.video ? `<figure><video src="${B}${s.video.f}" poster="${B}${s.video.poster}" width="540" height="960" autoplay muted loop playsinline preload="metadata" aria-label="${esc(s.video.alt)}"></video><figcaption>${esc(s.video.alt)}</figcaption></figure>` : '';
   const fotos = (s.fotos.length || s.video) ? `<div class="fotos">${video}${s.fotos.map(f => `<figure><img src="${B}${f.f}" alt="${esc(f.alt)}" width="800" height="1000" loading="lazy" decoding="async"><figcaption>${esc(f.alt)}</figcaption></figure>`).join('')}</div>` : '';
-  const temp = s.temp ? `<div class="temp" aria-hidden="true"><div class="tl"><span>CÂMARA 03 · CONGELADOS</span><span>SP −18,0</span></div><b class="tv">−18,2°C</b><span class="ts">NORMAL</span></div>` : '';
-  const html = `${cabeca({ titulo: `${s.seo} | FT Elétrica`, desc: s.desc, url, ld })}
+  const temp = s.temp ? `<div class="temp" aria-hidden="true"><div class="tl"><span>${u.temp[0]}</span><span>${u.temp[1]}</span></div><b class="tv">${u.temp[2]}</b><span class="ts">${u.temp[3]}</span></div>` : '';
+  const html = `${cabeca({ titulo: `${s.seo}${u.titulo}`, desc: s.desc, url, ld, L, alt: alternativas(n) })}
 <body>
-${topo}
+${topo(L, n)}
 <main>
   <div class="hero"><div class="wrap">
-    <nav class="crumb" aria-label="Você está em"><a href="${B}">FT Elétrica</a> / ${s.titulo}</nav>
-    <span class="kicker" style="margin-top:26px">Serviço · FT</span>
+    <nav class="crumb" aria-label="${u.crumb}"><a href="${B}${L.pasta}">FT Elétrica</a> / ${s.titulo}</nav>
+    <span class="kicker" style="margin-top:26px">${u.kicker}</span>
     <h1>${s.h1}</h1>
     <p class="lead">${s.lead}</p>
-    <a class="btn" href="${WA(`Olá, vim pelo site da FT. Quero falar sobre ${s.titulo.toLowerCase()}.`)}" target="_blank" rel="noopener">${RAIO}Falar sobre ${s.titulo.toLowerCase()}</a>
+    <a class="btn" href="${WA(u.waSobre(s.titulo))}" target="_blank" rel="noopener">${RAIO}${u.btn(s.titulo)}</a>
   </div></div>
 
   <section class="s"><div class="wrap cols">
-    <div><span class="kicker">O que a FT faz</span><h2>${semTags(s.titulo)}</h2><p class="lead">Experiência com ${MARCAS}.</p></div>
+    <div><span class="kicker">${u.oque}</span><h2>${semTags(s.titulo)}</h2><p class="lead">${u.exp(M)}</p></div>
     ${s.temp ? temp : ''}<div class="panel"><span class="plate">FT · ${s.slug.split('-')[0].toUpperCase()}</span><ul>${s.itens.map(([t, d]) => `<li><i></i><div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul></div>
   </div>
   ${fotos ? `<div class="wrap">${fotos}</div>` : ''}</section>
 
   <section class="s"><div class="wrap">
-    <span class="kicker">Como funciona</span><h2>Do primeiro contato<br>à linha rodando.</h2>
+    <span class="kicker">${u.como}</span><h2>${u.comoH}</h2>
     <ol class="passos">
-      <li><b>Contato pelo WhatsApp.</b> Você conta o que precisa: empresa, cidade da planta e o serviço.</li>
-      <li><b>Visita técnica.</b> A FT vai até a planta para levantar o serviço.</li>
-      <li><b>Orçamento.</b> A equipe técnica envia o orçamento do que foi levantado.</li>
-      <li><b>Execução.</b> Equipes mobilizadas até a sua planta, onde ela estiver.</li>
+${u.passos.map(p => `      <li>${p}</li>`).join('\n')}
     </ol>
   </div></section>
 
   <section class="s"><div class="wrap">
-    <span class="kicker">Perguntas frequentes</span><h2>Antes de chamar<br>a FT.</h2>
+    <span class="kicker">${u.perg}</span><h2>${u.pergH}</h2>
     <div class="faq">${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
   </div></section>
 
   <section class="s"><div class="wrap">
-    <span class="kicker">Outros serviços</span><h2>Do quadro<br>ao CLP.</h2>
-    <ul class="outros">${SERVICOS.filter(o => o !== s).map(o => `<li><a href="${B}${o.slug}/">${o.titulo}</a></li>`).join('')}</ul>
+    <span class="kicker">${u.outros}</span><h2>${u.outrosH}</h2>
+    <ul class="outros">${L.servicos.filter(o => o !== s).map(o => `<li><a href="${B}${L.pasta}${o.slug}/">${o.titulo}</a></li>`).join('')}</ul>
     <ul class="contato">
-      <li><span>WhatsApp e telefone</span><a href="tel:${TEL}">${TEL_TXT}</a></li>
-      <li><span>E-mail</span><a href="mailto:${EMAIL}">${EMAIL}</a></li>
-      <li><span>Base</span>Rua Almirante Tamandaré, 1359, Centro · São Miguel do Oeste – SC · 89900-000</li>
+      <li><span>${u.cTel}</span><a href="tel:${TEL}">${L.telTxt}</a></li>
+      <li><span>${u.cMail}</span><a href="mailto:${EMAIL}">${EMAIL}</a></li>
+      <li><span>${u.cBase}</span>${u.endereco}</li>
     </ul>
   </div></section>
 </main>
-${rodape}
+${rodape(L)}
 </body>
 </html>
 `;
-  mkdirSync(join(RAIZ, s.slug), { recursive: true });
-  writeFileSync(join(RAIZ, s.slug, 'index.html'), html);
+  mkdirSync(join(RAIZ, L.pasta, s.slug), { recursive: true });
+  writeFileSync(join(RAIZ, L.pasta, s.slug, 'index.html'), html);
+}
+
+// ---- página inicial em EN e ES: o index.html em português com os trechos de HOME trocados
+function homeTraduzida(L, i) {
+  let h = readFileSync(join(RAIZ, 'index.html'), 'utf8');
+  const troca = (de, para, onde) => { if (!h.includes(de)) throw new Error(`index.html (${L.code}): não achei "${de.slice(0, 70)}" [${onde}]`); h = h.replaceAll(de, para); };
+  // 1) textos das fotos (frases longas, únicas)
+  for (const [pt, tr] of Object.entries(ALT)) if (h.includes(pt)) h = h.replaceAll(pt, tr[i]);
+  // 2) trechos da página
+  for (const t of HOME) troca(t[0], t[i + 1], 'HOME');
+  // 3) endereços dos serviços (relativos, ficam dentro de /en/ ou /es/) e arquivos da raiz
+  SERVICOS.forEach((s, n) => { h = h.replaceAll(`href="${s.slug}/"`, `href="${L.servicos[n].slug}/"`); });
+  h = h.replace(/(src|poster)="media\//g, '$1="../media/').replace('href="favicon.svg"', 'href="../favicon.svg"');
+  // 4) cabeçalho: idioma, robots, endereço canônico, seletor
+  h = h.replace('<html lang="pt-BR">', `<html lang="${L.code}">`)
+    .replace(/<meta name="robots" content="[^"]*">/, `<meta name="robots" content="${ROBOTS}">`)
+    .replace('<link rel="canonical" href="https://fteletrica.com.br/">', `<link rel="canonical" href="${D}/${L.pasta}">`)
+    .replace('<meta property="og:locale" content="pt_BR">', `<meta property="og:locale" content="${L.og}">`)
+    .replace('<meta property="og:url" content="https://fteletrica.com.br/">', `<meta property="og:url" content="${D}/${L.pasta}">`)
+    .replace(/<nav class="lang"[\s\S]*?<\/nav>/, navIdioma(L, -1));
+  // 5) perguntas (HTML e JSON-LD) e dados estruturados no idioma
+  const faq = [L.faqGeral[0], L.faqHome[0], L.faqHome[1], L.faqGeral[1], L.faqHome[2]];
+  h = h.replace(/<div class="faq-h">[\s\S]*?<\/div>/, `<div class="faq-h">\n${faq.map(([q, a]) => `        <details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}\n      </div>`);
+  h = h.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, js) => {
+    const g = JSON.parse(js)['@graph'];
+    const org = g.find(x => x['@id']?.endsWith('#empresa')), pes = g.find(x => x['@type'] === 'Person'), site = g.find(x => x['@type'] === 'WebSite'), fq = g.find(x => x['@type'] === 'FAQPage');
+    org.description = L.descEmpresa;
+    org.areaServed = org.areaServed.map((a, k) => ({ ...a, name: L.area[k] }));
+    org.hasOfferCatalog.name = L.catalogo;
+    org.hasOfferCatalog.itemListElement.forEach((o, k) => { o.itemOffered.name = L.servicos[k].titulo; o.itemOffered.url = `${D}/${caminho(L, k)}`; });
+    pes.jobTitle = L.cargo;
+    for (const x of [org, pes]) x.knowsAbout = x.knowsAbout.map(k => ESPECIALIDADES[k]?.[i] ?? k);
+    Object.assign(site, { '@id': `${D}/${L.pasta}#site`, url: `${D}/${L.pasta}`, inLanguage: L.code });
+    fq.mainEntity = faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
+    return `<script type="application/ld+json">\n${JSON.stringify({ '@context': 'https://schema.org', '@graph': g })}\n</script>`;
+  });
+  mkdirSync(join(RAIZ, L.pasta), { recursive: true });
+  writeFileSync(join(RAIZ, L.pasta, 'index.html'), h);
 }
 
 function pagina404() {
   const html = `${cabeca({ titulo: 'Página não encontrada | FT Elétrica', desc: 'Esta página não existe. Veja os serviços da FT.', url: `${D}/404.html`, ld: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Página não encontrada' } })}
 <body>
-${topo}
+${topo(PT, -1)}
 <main><div class="hero" style="border:0"><div class="wrap">
   <span class="kicker" style="margin-top:26px">Erro 404</span>
   <h1>Este circuito<br>não existe.</h1>
   <p class="lead">A página que você procurou não está aqui. Escolha um serviço ou fale direto com a FT.</p>
   <ul class="outros">${SERVICOS.map(o => `<li><a href="${B}${o.slug}/">${o.titulo}</a></li>`).join('')}<li><a href="${B}">Página inicial</a></li></ul>
 </div></div></main>
-${rodape}
+${rodape(PT)}
 </body>
 </html>
 `;
@@ -345,13 +420,14 @@ ${rodape}
 }
 
 writeFileSync(join(RAIZ, 'servicos.css'), CSS);
-for (const s of SERVICOS) pagina(s);
+for (const L of LANGS) L.servicos.forEach((s, n) => pagina(s, L, n));
+LANGS.slice(1).forEach((L, i) => homeTraduzida(L, i));
 pagina404();
 writeFileSync(join(RAIZ, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#111b18"/><path d="M36 6h10l-9 22h11l-3 5-19 25 7-23H22z" fill="#f4b40f"/></svg>`);
 const hoje = new Date().toISOString().slice(0, 10);
 writeFileSync(join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['', ...SERVICOS.map(s => s.slug + '/')].map(p => `  <url><loc>${D}/${p}</loc><lastmod>${hoje}</lastmod></url>`).join('\n')}
+${LANGS.flatMap(L => [-1, ...L.servicos.keys()].map(n => caminho(L, n))).map(p => `  <url><loc>${D}/${p}</loc><lastmod>${hoje}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 writeFileSync(join(RAIZ, 'robots.txt'), PUBLICAR ? `User-agent: *
@@ -369,4 +445,4 @@ Allow: /
 User-agent: *
 Disallow: /
 `);
-console.log(`${SERVICOS.length} páginas de serviço + 404 + sitemap + robots + favicon gerados.`);
+console.log(`${SERVICOS.length} serviços × ${LANGS.length} idiomas + início em EN/ES + 404 + sitemap + robots + favicon gerados.`);
