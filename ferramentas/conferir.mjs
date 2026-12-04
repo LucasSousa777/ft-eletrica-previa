@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const htmls = [];
-const andar = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (['roda', 'ferramentas', 'node_modules', '.git', '.playwright-cli', '_prototipos'].includes(f)) continue; statSync(p).isDirectory() ? andar(p) : f.endsWith('.html') && htmls.push(p); } };
+const andar = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (['roda', 'ferramentas', 'node_modules', '.git', '.playwright-cli', '_prototipos'].includes(f)) continue; statSync(p).isDirectory() ? andar(p) : f.endsWith('.html') && !/^google[0-9a-f]+\.html$/.test(f) && htmls.push(p); } }; // o arquivo de verificação do Search Console fica de fora
 andar(RAIZ);
 let erros = 0; const titulos = new Map(), descs = new Map();
 const erro = (f, m) => { erros++; console.log('✖', relative(RAIZ, f), '—', m); };
